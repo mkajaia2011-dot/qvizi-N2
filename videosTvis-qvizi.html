@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ქიმიის 5-შეკითხვიანი ინტერაქტიული ქვიზი</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #090d16 0%, #132238 50%, #0d5c63 100%);
+      --card-bg: rgba(255, 255, 255, 0.97);
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --accent: #f59e0b;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 740px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      background: linear-gradient(120deg, #115e59, #0d9488);
+      color: #fff;
+      padding: 24px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .progress-bar-wrap {
+      height: 6px;
+      background: #e2e8f0;
+      width: 100%;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.4s ease;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .q-meta {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: #ccfbf1;
+      padding: 5px 13px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      line-height: 1.6;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-family: "Courier New", monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .option-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-card:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      transform: translateY(-1px);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: #ccfbf1;
+      font-weight: 600;
+    }
+
+    .open-input-wrap {
+      margin-bottom: 24px;
+    }
+
+    .open-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .open-input:focus {
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .timer-display {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      padding: 10px 18px;
+      border-radius: 13px;
+      display: none;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .answer-box {
+      margin-top: 24px;
+      background: var(--success-bg);
+      border: 2px solid var(--success-border);
+      color: var(--success-text);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    .answer-box h3 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+
+    .answer-box p {
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    .promo-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 24px;
+      margin-top: 20px;
+      line-height: 1.7;
+      color: #451a03;
+      font-size: 1.05rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.15);
+    }
+
+    .summary-score {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>🧪 ქიმიის 5-შეკითხვიანი ქვიზი</h1>
+      <span class="badge" id="qCounter">შეკითხვა 1 / 5</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="content" id="quizView">
+      <span class="q-meta" id="qTypeBadge">ღია შეკითხვა</span>
+      <div class="question-text" id="questionText"></div>
+      <div class="formula-box" id="formulaBox" style="display: none;"></div>
+
+      <div id="interactiveArea"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="startTimerBtn" onclick="startCountdown()">
+          ⏱️ წამზომის ჩართვა (3 წმ)
+        </button>
+        <div class="timer-display" id="timerDisplay">⏳ დარჩენილია: 3 წმ...</div>
+        <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()" style="display: none;">
+          შემდეგი შეკითხვა →
+        </button>
+      </div>
+
+      <div class="answer-box" id="answerBox">
+        <h3 id="answerTitle">✅ სწორი პასუხი</h3>
+        <p id="answerText"></p>
+      </div>
+    </div>
+
+    <div class="content" id="finalView" style="display: none;">
+      <span class="q-meta">დასრულებულია</span>
+      <h2 style="margin-bottom: 8px;">თქვენ დაასრულეთ 5-ვე შეკითხვა!</h2>
+      <div class="summary-score" id="finalSummary"></div>
+
+      <div class="promo-card">
+        გაინტერესებთ მსგავსი ტიპის დავალებები, მაშინ ეწვიეთ მაია მასწის ქიმიურ კუთხეს, გამოაგზავნეთ სიტყვა ,,ტესტი" და თქვენ მიიღებთ ეროვნულის ტიპის დავალებებს ძალიან იაფად. საჩუქრად ასეთი აპლიკაციები.
+      </div>
+
+      <div style="margin-top: 24px;">
+        <button class="btn btn-primary" onclick="restartQuiz()">🔄 თავიდან დაწყება</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const naphthaleneSVG = `
+      <svg width="240" height="150" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#0f172a" stroke-width="2" fill="none">
+          <!-- Left Ring -->
+          <polygon points="60,55 90,38 120,55 120,90 90,107 60,90"/>
+          <line x1="66" y1="59" x2="90" y2="45"/>
+          <line x1="66" y1="86" x2="90" y2="100"/>
+          <!-- Shared Double Bond -->
+          <line x1="114" y1="59" x2="114" y2="86"/>
+          <!-- Right Ring -->
+          <polygon points="120,55 150,38 180,55 180,90 150,107 120,90"/>
+          <line x1="150" y1="45" x2="174" y2="59"/>
+          <line x1="150" y1="100" x2="174" y2="86"/>
+          <!-- Substituents -->
+          <line x1="90" y1="38" x2="90" y2="20"/>
+          <line x1="150" y1="107" x2="150" y2="125"/>
+        </g>
+        <text x="78" y="16" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">CH₃</text>
+        <text x="143" y="140" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Cl</text>
+      </svg>
+    `;
+
+    const alkyneSVG = `
+      <svg width="310" height="85" viewBox="0 0 310 85" xmlns="http://www.w3.org/2000/svg">
+        <text x="18" y="30" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">H₃C</text>
+        <line x1="54" y1="25" x2="80" y2="25" stroke="#0f172a" stroke-width="2"/>
+        <text x="85" y="30" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">C</text>
+        <line x1="102" y1="20" x2="132" y2="20" stroke="#0f172a" stroke-width="2"/>
+        <line x1="102" y1="25" x2="132" y2="25" stroke="#0f172a" stroke-width="2"/>
+        <line x1="102" y1="30" x2="132" y2="30" stroke="#0f172a" stroke-width="2"/>
+        <text x="137" y="30" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">C</text>
+        <line x1="154" y1="25" x2="180" y2="25" stroke="#0f172a" stroke-width="2"/>
+        <text x="185" y="30" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">CH</text>
+        <line x1="196" y1="36" x2="196" y2="56" stroke="#0f172a" stroke-width="2"/>
+        <text x="183" y="73" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">CH₃</text>
+        <line x1="213" y1="25" x2="239" y2="25" stroke="#0f172a" stroke-width="2"/>
+        <text x="244" y="30" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a">CH₃</text>
+      </svg>
+    `;
+
+    const questions = [
+      {
+        type: "open",
+        label: "ღია შეკითხვა (ორგანული ქიმია)",
+        text: "დაწერეთ მოცემული სტრუქტურის მქონე ნაერთის შესაბამისი მოლეკულური ფორმულა:",
+        svg: naphthaleneSVG,
+        answer: "C₁₁H₉Cl"
+      },
+      {
+        type: "open",
+        label: "ღია შეკითხვა (IUPAC ნომენკლატურა)",
+        text: "დაწერეთ მოცემული ნაერთის სახელწოდება საერთაშორისო (IUPAC) ნომენკლატურის მიხედვით:",
+        svg: alkyneSVG,
+        answer: "4-მეთილპენტ-2-ინი"
+      },
+      {
+        type: "mcq",
+        label: "სავარაუდო პასუხიანი (ატომის აგებულება)",
+        text: "მოცემული ელემენტებიდან რომლის ატომს აქვს ძირითად მდგომარეობაში გარე ენერგეტიკულ დონეზე 2 გაუწყვილებელი ელექტრონი? I. ნახშირბადი (₆C); II. ჟანგბადი (₈O); III. მაგნიუმი (₁₂Mg).",
+        options: [
+          "ა) მხოლოდ I და II",
+          "ბ) მხოლოდ II და III",
+          "გ) მხოლოდ I",
+          "დ) სამივე"
+        ],
+        answer: "ა) მხოლოდ I და II — ნახშირბადს (2s² 2p²) და ჟანგბადს (2s² 2p⁴) p-ქვედონეზე ჰუნდის წესით აქვთ 2-2 გაუწყვილებელი ელექტრონი, ხოლო მაგნიუმს (3s²) ყველა ელექტრონი დაწყვილებული აქვს."
+      },
+      {
+        type: "mcq",
+        label: "სავარაუდო პასუხიანი (ქიმიური ბმა)",
+        text: "ქვემოთ ჩამოთვლილი ნაერთებიდან რომელშია ერთდროულად როგორც იონური, ისე კოვალენტური ბმა?",
+        options: [
+          "ა) NaCl",
+          "ბ) NH₄Cl",
+          "გ) H₂O",
+          "დ) CH₄"
+        ],
+        answer: "ბ) NH₄Cl — ამონიუმის ქლორიდში NH₄⁺ და Cl⁻ იონებს შორის არის იონური ბმა, ხოლო NH₄⁺ იონის შიგნით აზოტსა და წყალბადის ატომებს შორის — კოვალენტური ბმები."
+      },
+      {
+        type: "mcq",
+        label: "სავარაუდო პასუხიანი (ამოცანა)",
+        text: "რამდენი ლიტრი წყალბადი (ნ.პ.) გამოიყოფა 5.4 გ ალუმინის (Al) სრული ურთიერთქმედებით მარილმჟავას (HCl) ჭარბ რაოდენობასთან? (M(Al) = 27 გ/მოლი, Vₘ = 22.4 ლ/მოლი)",
+        options: [
+          "ა) 2.24 ლ",
+          "ბ) 4.48 ლ",
+          "გ) 6.72 ლ",
+          "დ) 13.44 ლ"
+        ],
+        answer: "გ) 6.72 ლ — რეაქციის ტოლობაა 2Al + 6HCl → 2AlCl₃ + 3H₂↑. n(Al) = 5.4 / 27 = 0.2 მოლი; ტოლობის მიხედვით n(H₂) = 0.2 × (3 / 2) = 0.3 მოლი; V(H₂) = 0.3 × 22.4 = 6.72 ლ."
+      }
+    ];
+
+    let currentIndex = 0;
+    let timerInterval = null;
+    let reviewedCount = 0;
+
+    function renderQuestion() {
+      clearInterval(timerInterval);
+      const q = questions[currentIndex];
+
+      document.getElementById("qCounter").textContent = `შეკითხვა ${currentIndex + 1} / ${questions.length}`;
+      document.getElementById("progressBar").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      document.getElementById("qTypeBadge").textContent = q.label;
+      document.getElementById("questionText").textContent = q.text;
+
+      const formulaBox = document.getElementById("formulaBox");
+      if (q.svg) {
+        formulaBox.style.display = "flex";
+        formulaBox.innerHTML = q.svg;
+      } else {
+        formulaBox.style.display = "none";
+      }
+
+      const area = document.getElementById("interactiveArea");
+      area.innerHTML = "";
+
+      if (q.type === "mcq") {
+        const list = document.createElement("div");
+        list.className = "options-list";
+        q.options.forEach((opt) => {
+          const card = document.createElement("div");
+          card.className = "option-card";
+          card.textContent = opt;
+          card.onclick = () => {
+            document.querySelectorAll(".option-card").forEach((el) => el.classList.remove("selected"));
+            card.classList.add("selected");
+          };
+          list.appendChild(card);
+        });
+        area.appendChild(list);
+      } else {
+        const wrap = document.createElement("div");
+        wrap.className = "open-input-wrap";
+        wrap.innerHTML = `<input type="text" class="open-input" placeholder="ჩაწერეთ თქვენი პასუხი (სურვილისამებრ)..." />`;
+        area.appendChild(wrap);
+      }
+
+      document.getElementById("answerBox").style.display = "none";
+      document.getElementById("timerDisplay").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const startBtn = document.getElementById("startTimerBtn");
+      startBtn.style.display = "inline-block";
+      startBtn.disabled = false;
+    }
+
+    function startCountdown() {
+      const startBtn = document.getElementById("startTimerBtn");
+      const timerEl = document.getElementById("timerDisplay");
+      let secondsLeft = 3;
+
+      startBtn.disabled = true;
+      timerEl.style.display = "inline-block";
+      timerEl.textContent = `⏳ დარჩენილია: ${secondsLeft} წმ...`;
+
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          timerEl.textContent = `⏳ დარჩენილია: ${secondsLeft} წმ...`;
+        } else {
+          clearInterval(timerInterval);
+          timerEl.style.display = "none";
+          startBtn.style.display = "none";
+          showAnswer();
+        }
+      }, 1000);
+    }
+
+    function showAnswer() {
+      const q = questions[currentIndex];
+      document.getElementById("answerTitle").textContent = q.answer.includes("—")
+        ? "✅ სწორი პასუხი და განმარტება"
+        : "✅ სწორი პასუხი";
+      document.getElementById("answerText").textContent = q.answer;
+      document.getElementById("answerBox").style.display = "block";
+      document.getElementById("nextBtn").style.display = "inline-block";
+      reviewedCount++;
+    }
+
+    function nextQuestion() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        document.getElementById("quizView").style.display = "none";
+        document.getElementById("finalView").style.display = "block";
+        document.getElementById("finalSummary").textContent = `განხილული პასუხები: ${reviewedCount} / ${questions.length}`;
+      }
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      reviewedCount = 0;
+      document.getElementById("finalView").style.display = "none";
+      document.getElementById("quizView").style.display = "block";
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
